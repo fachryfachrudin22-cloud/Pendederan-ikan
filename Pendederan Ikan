@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+el('loginBtn').addEventListener('click', ()=>{
+const sel = el('adminSelect').value; if(!sel){ alert('Pilih admin'); return; }
+currentAdmin = sel; loginInfo.textContent = 'Login sebagai: '+sel;
+});
+el('logoutBtn').addEventListener('click', ()=>{ currentAdmin = null; el('adminSelect').value = ''; loginInfo.textContent = 'Belum login'; alert('Logout berhasil'); });
+
+
+// Export CSV helpers
+function toCSV(rows){ return rows.map(r=>r.map(c=> typeof c==='string' && (c.includes(',')||c.includes('\n')||c.includes('"'))?`"${c.replace(/"/g,'""') }"`:c).join(',')).join('\n'); }
+function downloadCSV(content, filename){ const BOM='\uFEFF'; const blob=new Blob([BOM+content],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+
+// Build CSV for pendederan1
+el('export1').addEventListener('click', ()=>{
+if(data.length===0){ alert('Tidak ada data'); return; }
+const rows=[['No','Asal Kolam Induk','Hasil Panen Larva','Kolam Pendederan 1','Tanggal Tebar Larva','Tanggal Pemanenan 1','SR (%)','Dibuat Oleh','Tanggal Dibuat']];
+data.forEach(d=>rows.push([d.no,d.asalKolamInduk,d.hasilPanenLarva,d.kolamPendederan1,fmt(d.tanggalTebarLarva),fmt(d.tanggalPanenPendederan1),d.srPendederan1,d.createdBy, (new Date(d.createdAt)).toLocaleString()]));
+downloadCSV(toCSV(rows), 'pendederan1_'+new Date().toISOString().split('T')[0]+'.csv');
+});
+
+
+// Build CSV for pendederan2
+el('export2').addEventListener('click', ()=>{
+if(data.length===0){ alert('Tidak ada data'); return; }
+const rows=[['No','Asal Kolam Pendederan 1','Hasil Panen Pendederan 1','SR (%)','Kolam Pendederan 2','Tanggal Tebar Benih','Tanggal Pemanenan 2','Dibuat Oleh','Tanggal Dibuat']];
+data.forEach(d=>rows.push([d.no,d.asalKolamInduk,d.hasilPanenPendederan1,d.srPendederan1,d.kolamPendederan2,fmt(d.tanggalTebarBenih),fmt(d.tanggalPanenPendederan2),d.createdBy,(new Date(d.createdAt)).toLocaleString()]));
+downloadCSV(toCSV(rows), 'pendederan2_'+new Date().toISOString().split('T')[0]+'.csv');
+});
+
+
+// Export all
+el('exportAllBtn').addEventListener('click', ()=>{ el('export1').click(); el('export2').click(); });
+
+
+// Share to WhatsApp — share summary counts + link
+function shareToWhatsapp(text){ const waUrl='https://wa.me/?text='+encodeURIComponent(text); window.open(waUrl,'_blank'); }
+el('share1').addEventListener('click', ()=>{
+if(data.length===0){ alert('Tidak ada data'); return; }
+const txt = `Pendederan 1 - ${data.length} entri\n` + data.slice(0,10).map(d=>`No:${d.no} | Kolam:${d.kolamPendederan1} | Panen:${d.hasilPanenLarva}`).join('\n') + '\n(Lihat detail di perangkat Anda)';
+shareToWhatsapp(txt);
+});
+el('share2').addEventListener('click', ()=>{
+if(data.length===0){ alert('Tidak ada data'); return; }
+const txt = `Pendederan 2 - ${data.length} entri\n` + data.slice(0,10).map(d=>`No:${d.no} | Kolam2:${d.kolamPendederan2} | Panen1:${d.hasilPanenPendederan1}`).join('\n');
+shareToWhatsapp(txt);
+});
+el('shareWhatsappAll').addEventListener('click', ()=>{ el('share1').click(); el('share2').click(); });
+
+
+// Print button
+el('printBtn').addEventListener('click', ()=>window.print());
+
+
+// initial render
+render();
+</script>
+</body>
+</html>
